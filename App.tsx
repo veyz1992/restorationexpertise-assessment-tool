@@ -1,9 +1,12 @@
 import React, { useState, useCallback } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import AssessmentTool from './components/AssessmentTool';
 import ResultsPage from './components/ResultsPage';
 import EntryPage from './components/EntryPage';
 import Dashboard from './components/Dashboard';
-import AdminDashboard from './components/admin/AdminDashboard'; // Import the new Admin Dashboard
+import AdminDashboard from './components/admin/AdminDashboard';
+import MemberLogin from './components/MemberLogin';
+import MemberDashboard from './components/MemberDashboard';
 import { Answers } from './types';
 
 interface AssessmentResult {
@@ -13,7 +16,7 @@ interface AssessmentResult {
 
 const App: React.FC = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false); // New state for admin
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
   const [appState, setAppState] = useState<'entry' | 'assessment' | 'results'>('entry');
   const [assessmentResult, setAssessmentResult] = useState<AssessmentResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -77,9 +80,15 @@ const App: React.FC = () => {
   }
 
   return (
-    <div className="bg-gray-light min-h-screen">
-      {renderContent()}
-    </div>
+    <Router>
+      <div className="bg-gray-light min-h-screen">
+        <Routes>
+          <Route path="/member-login" element={<MemberLogin />} />
+          <Route path="/member-dashboard" element={<MemberDashboard />} />
+          <Route path="/*" element={renderContent()} />
+        </Routes>
+      </div>
+    </Router>
   );
 };
 

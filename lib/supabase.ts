@@ -1,5 +1,12 @@
-// Supabase integration has been temporarily removed for UI testing.
-// This file is kept to prevent import errors in other components.
+import { createClient } from '@supabase/supabase-js';
 
-export const isSupabaseConfigured = false;
-export const supabase = {};
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+
+export const isSupabaseConfigured = !!(supabaseUrl && supabaseAnonKey);
+
+export const supabase = isSupabaseConfigured
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : null;
+
+export const isDevBypassAuth = import.meta.env.VITE_DEV_BYPASS_AUTH === 'true';
