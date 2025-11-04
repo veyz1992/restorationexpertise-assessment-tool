@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { supabase, isSupabaseConfigured, isDevBypassAuth } from '../lib/supabase';
+import { useNavigate } from 'react-router-dom';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { User } from '@supabase/supabase-js';
 
 interface MemberDashboardProps {
@@ -7,25 +8,34 @@ interface MemberDashboardProps {
 }
 
 const MemberDashboard: React.FC<MemberDashboardProps> = ({ onLogout }) => {
+  const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     checkUser();
-  }, []);
+
+    if (isSupabaseConfigured && supabase) {
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (session?.user) {
+          setUser(session.user);
+        } else {
+          navigate('/member-login', { replace: true });
+        }
+      });
+
+      return () => {
+        subscription.unsubscribe();
+      };
+    }
+  }, [navigate]);
 
   const checkUser = async () => {
-    if (isDevBypassAuth) {
-      setUser({ email: 'dev@test.com' } as User);
-      setLoading(false);
-      return;
-    }
-
     if (!isSupabaseConfigured || !supabase) {
       setError('Authentication is not configured');
       setLoading(false);
-      window.location.href = '/member-login';
+      navigate('/member-login', { replace: true });
       return;
     }
 
@@ -33,25 +43,20 @@ const MemberDashboard: React.FC<MemberDashboardProps> = ({ onLogout }) => {
       const { data: { user }, error } = await supabase.auth.getUser();
 
       if (error || !user) {
-        window.location.href = '/member-login';
+        navigate('/member-login', { replace: true });
         return;
       }
 
       setUser(user);
     } catch (err) {
       setError('Failed to verify authentication');
-      window.location.href = '/member-login';
+      navigate('/member-login', { replace: true });
     } finally {
       setLoading(false);
     }
   };
 
   const handleLogout = async () => {
-    if (isDevBypassAuth) {
-      window.location.href = '/member-login';
-      return;
-    }
-
     if (supabase) {
       await supabase.auth.signOut();
     }
@@ -59,7 +64,7 @@ const MemberDashboard: React.FC<MemberDashboardProps> = ({ onLogout }) => {
     if (onLogout) {
       onLogout();
     } else {
-      window.location.href = '/member-login';
+      navigate('/member-login', { replace: true });
     }
   };
 

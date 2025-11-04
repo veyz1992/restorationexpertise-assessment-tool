@@ -7,6 +7,8 @@ import Dashboard from './components/Dashboard';
 import AdminDashboard from './components/admin/AdminDashboard';
 import MemberLogin from './components/MemberLogin';
 import MemberDashboard from './components/MemberDashboard';
+import AuthCallback from './components/AuthCallback';
+import ProtectedRoute from './components/ProtectedRoute';
 import { Answers } from './types';
 
 interface AssessmentResult {
@@ -84,7 +86,15 @@ const App: React.FC = () => {
       <div className="bg-gray-light min-h-screen">
         <Routes>
           <Route path="/member-login" element={<MemberLogin />} />
-          <Route path="/member-dashboard" element={<MemberDashboard />} />
+          <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route 
+            path="/member-dashboard" 
+            element={
+              <ProtectedRoute>
+                <MemberDashboard />
+              </ProtectedRoute>
+            } 
+          />
           <Route path="/*" element={renderContent()} />
         </Routes>
       </div>

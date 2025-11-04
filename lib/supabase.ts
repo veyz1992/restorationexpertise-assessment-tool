@@ -8,5 +8,3 @@ export const isSupabaseConfigured = !!(supabaseUrl && supabaseAnonKey);
 export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null;
-
-export const isDevBypassAuth = import.meta.env.VITE_DEV_BYPASS_AUTH === 'true';
